@@ -1,0 +1,9 @@
+hc-webhook-plugin
+hc-webhook-plugin.exe
+ui.js
+ui/node_modules
+data/
+*.zip
+*.test
+*.out
+.DS_Store

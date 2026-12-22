@@ -1,25 +1,78 @@
-# Apito Webhook Plugin Configuration
+# Webhooks
 plugin:
   id: "hc-webhook-plugin"
   language: "go"
-  title: "Apito Webhook Dispatcher Plugin"
+  title: "Webhooks"
   icon: "https://raw.githubusercontent.com/apito-io/hc-webhook-plugin/main/logo.png"
-  description: "Advanced webhook management and delivery"
-  type: "system"
+  description: "Send engine events to your own URLs, signed with a per-endpoint secret."
+  capabilities:
+    - project.rest
+    - console.settings
   role: ""
   enable: true
   debug: false
-  version: "1.0.0"
+  version: "1.1.0"
   author: "Apito"
   repository_url: "https://github.com/apito-io/hc-webhook-plugin"
   branch: "main"
-  graphql_schema_config:
-    queries: []
-    mutations: []
-  rest_api_config: []
   binary_path: "hc-webhook-plugin"
   handshake_config:
     protocol_version: 1
     magic_cookie_key: "APITO_PLUGIN"
     magic_cookie_value: "apito_plugin_magic_cookie_v1"
-  env_vars: []
+  ui_config:
+    entry_path: ui.js
+    official: true
+    signed: true
+    publisher: Apito
+  contributions:
+    api:
+      scope: project
+      rest:
+        - method: GET
+          path: /endpoints
+          description: List endpoints
+          access: protected
+          capability: settings.read
+        - method: POST
+          path: /endpoints
+          description: Add an endpoint
+          access: protected
+          capability: settings.write
+        - method: POST
+          path: /endpoints/update
+          description: Change an endpoint
+          access: protected
+          capability: settings.write
+        - method: POST
+          path: /endpoints/rotate
+          description: New signing secret
+          access: protected
+          capability: settings.write
+        - method: POST
+          path: /endpoints/delete
+          description: Remove an endpoint
+          access: protected
+          capability: settings.write
+        - method: POST
+          path: /endpoints/test
+          description: Send a test event
+          access: protected
+          capability: settings.write
+    ui:
+      ui_available: true
+      settings:
+        - path: /console/settings/plugins/hc-webhook-plugin
+          label: Event webhooks
+    events:
+      contract_version: 1
+      handler: on_event
+      subscribe: ["*"]
+  # Endpoints live in the plugin's data folder (APITO_PLUGIN_DATA_DIR), not here.
+  env_vars:
+    # true allows http:// receivers (local testing only).
+    - key: "WEBHOOK_ALLOW_HTTP"
+      value: "false"
+    # true allows receivers on private or local addresses (local testing only).
+    - key: "WEBHOOK_ALLOW_PRIVATE"
+      value: "false"
